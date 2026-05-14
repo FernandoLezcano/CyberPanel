@@ -159,16 +159,41 @@ class CyberPanel(tk.Tk):
             self._vars[key] = tk.StringVar(value=default)
         return self._vars[key]
 
+    def _copy_btn(self, parent, var: tk.StringVar) -> tk.Button:
+        """
+        Small cyberpunk copy button bound to *var*.
+        Flashes neon green with a ✓ for 1.2 s after a successful copy,
+        then reverts to the default dim state.
+        """
+        btn = tk.Button(
+            parent, text="⎘", font=("Consolas", 9), fg=GRAY,
+            bg=PANEL, activeforeground=NEON, activebackground=PANEL,
+            relief="flat", bd=0, cursor="hand2", padx=3, pady=0,
+        )
+
+        def _do_copy(v=var, b=btn):
+            value = v.get().strip()
+            if not value or value in ("N/A", "…"):
+                return
+            self.clipboard_clear()
+            self.clipboard_append(value)
+            b.configure(text="✓", fg=NEON)
+            self.after(1200, lambda: b.configure(text="⎘", fg=GRAY))
+
+        btn.configure(command=_do_copy)
+        return btn
+
     def _row(self, parent, label: str, key: str,
              lcolor=GRAY, vcolor=WHITE, width=8):
-        """Label + separator + live StringVar value in one row."""
+        """Label + separator + live StringVar value + copy button in one row."""
         f = tk.Frame(parent, bg=PANEL)
         f.pack(fill="x", pady=1)
         tk.Label(f, text=f"{label:<{width}}", fg=lcolor,
                  bg=PANEL, font=FN, anchor="w").pack(side="left")
         tk.Label(f, text=" » ", fg=DIM, bg=PANEL, font=FN).pack(side="left")
         tk.Label(f, textvariable=self._var(key), fg=vcolor,
-                 bg=PANEL, font=FN, anchor="w").pack(side="left")
+                 bg=PANEL, font=FN, anchor="w").pack(side="left", fill="x", expand=True)
+        self._copy_btn(f, self._var(key)).pack(side="right", padx=(0, 2))
 
     def _bar_widget(self, parent, key: str) -> tk.Canvas:
         """Creates and registers a Canvas progress bar."""
@@ -216,6 +241,7 @@ class CyberPanel(tk.Tk):
             f, textvariable=self._vars["blink_cursor"],
             font=FL, fg=PINK, bg=PANEL,
         ).pack(side="left")
+        self._copy_btn(f, self._var("uptime")).pack(side="right", padx=(0, 2))
 
     def _build_performance(self, parent):
         box = self._section(parent, "PERFORMANCE INDEX")
@@ -239,7 +265,8 @@ class CyberPanel(tk.Tk):
         rf.pack(fill="x")
         tk.Label(rf, text="RAM  ", fg=CYAN, bg=PANEL, font=FH).pack(side="left")
         tk.Label(rf, textvariable=self._var("ram_label"),
-                 fg=WHITE, bg=PANEL, font=FH).pack(side="left")
+                 fg=WHITE, bg=PANEL, font=FH).pack(side="left", fill="x", expand=True)
+        self._copy_btn(rf, self._var("ram_label")).pack(side="right", padx=(0, 2))
         self._bar_widget(box, "ram")
 
         # Disk
@@ -247,7 +274,8 @@ class CyberPanel(tk.Tk):
         df_.pack(fill="x", pady=(6, 0))
         tk.Label(df_, text="DISK ", fg=CYAN, bg=PANEL, font=FH).pack(side="left")
         tk.Label(df_, textvariable=self._var("disk_label"),
-                 fg=WHITE, bg=PANEL, font=FH).pack(side="left")
+                 fg=WHITE, bg=PANEL, font=FH).pack(side="left", fill="x", expand=True)
+        self._copy_btn(df_, self._var("disk_label")).pack(side="right", padx=(0, 2))
         self._bar_widget(box, "disk")
 
     def _build_specs(self, parent):
