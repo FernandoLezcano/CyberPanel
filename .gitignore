@@ -1,7 +1,8 @@
-# PyInstaller build artifacts
+# PyInstaller build artifacts (keep dist/exe for releases)
 build/
-dist/
 *.spec
+dist/*.pkg
+dist/*.pyz
 
 # Python cache
 __pycache__/
